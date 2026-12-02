@@ -1,0 +1,69 @@
+﻿@model IEnumerable<TechShop.Models.Order>
+@{
+    ViewData["Title"] = "Управление заказами";
+}
+
+<h2 class="mt-4 mb-4">Управление всеми заказами</h2>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>№</th>
+                <th>Дата</th>
+                <th>Покупатель</th>
+                <th>Товары</th>
+                <th>Сумма</th>
+                <th>Статус</th>
+                <th>Изменить статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model)
+            {
+                <tr>
+                    <td>@order.Id</td>
+                    <td>@order.OrderDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@(order.User != null ? order.User.Email : "Удален")</td>
+                    <td>
+                        <ul class="list-unstyled mb-0 small">
+                            @foreach (var item in order.OrderItems)
+                            {
+                                <li>
+                                    @item.ProductVariant.Product.Name
+                                    (@item.ProductVariant.Color, @item.ProductVariant.Memory) x @item.Quantity
+                                </li>
+                            }
+                        </ul>
+                    </td>
+                    <td class="fw-bold text-success">@order.TotalAmount.ToString("C")</td>
+                    <td>
+                        @{
+                            var badgeClass = order.Status switch
+                            {
+                                "В обработке" => "bg-warning text-dark",
+                                "Отправлен" => "bg-info text-dark",
+                                "Доставлен" => "bg-success",
+                                "Отменен" => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+                        }
+                        <span class="badge @badgeClass fs-6">@order.Status</span>
+                    </td>
+                    <td>
+                        <form asp-action="UpdateStatus" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="id" value="@order.Id" />
+                            <select name="status" class="form-select form-select-sm">
+                                <option value="В обработке">В обработке</option>
+                                <option value="Отправлен">Отправлен</option>
+                                <option value="Доставлен">Доставлен</option>
+                                <option value="Отменен">Отменен</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-primary">ОК</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

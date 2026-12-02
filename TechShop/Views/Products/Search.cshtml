@@ -1,0 +1,84 @@
+﻿@model IEnumerable<TechShop.Models.Product>
+@{
+    ViewData["Title"] = "Результаты поиска";
+}
+
+<style>
+    .product-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 15px;
+        background: #ffffff;
+        border: 1px solid #eaeaea !important;
+    }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+        }
+
+    .product-img-placeholder {
+        height: 200px;
+        background: #f8f9fa;
+        border-radius: 15px 15px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-bottom: 1px solid #eaeaea;
+        color: #adb5bd;
+    }
+</style>
+
+<div class="mt-4 mb-4">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary mb-3">← На главную</a>
+    <h2>Результаты поиска по запросу: <span class="text-primary">"@ViewBag.SearchQuery"</span></h2>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info shadow-sm">По вашему запросу ничего не найдено. Попробуйте изменить запрос.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+        @foreach (var item in Model)
+        {
+            var firstVariant = item.Variants.FirstOrDefault();
+
+            <div class="col">
+                <div class="card h-100 shadow-sm product-card text-center py-4">
+                    <div class="card-body d-flex flex-column align-items-center">
+
+                        @if (firstVariant != null && !string.IsNullOrEmpty(firstVariant.ImageUrl))
+                        {
+                            <div class="w-100 mb-3" style="height: 200px; display: flex; align-items: center; justify-content: center;">
+                                <img src="@firstVariant.ImageUrl" class="img-fluid" alt="@item.Name" onerror="this.src='https://placehold.co/400x300?text=No+Image';" style="max-height: 100%; max-width: 100%; object-fit: contain; padding: 10px;" />
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="product-img-placeholder w-100 mb-3">
+                                <span class="fs-1">🖼️</span>
+                                <span class="ms-2 fs-5">Фото отсутствует</span>
+                            </div>
+                        }
+
+                        <h4 class="card-title fw-bold mb-2" style="color: #34495e;">@item.Name</h4>
+                        <p class="text-muted small mb-2">@(item.Category != null ? item.Category.Name : "Без категории")</p>
+
+                        <h5 class="text-success fw-bold mb-3">
+                            @(item.Variants.Any() ? "от " + item.Variants.Min(v => v.Price).ToString("C") : "Цена не указана")
+                        </h5>
+
+                        <p class="card-text text-muted small text-truncate w-100 mb-3" style="max-width: 90%;">
+                            @(string.IsNullOrEmpty(item.Description) ? "Описание отсутствует" : item.Description)
+                        </p>
+
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary rounded-pill px-4 mt-auto w-100">
+                            Смотреть
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,157 @@
+﻿@model TechShop.Models.Product
+@{
+    ViewData["Title"] = Model.Name;
+
+    var colors = Model.Variants.Where(v => !string.IsNullOrEmpty(v.Color)).Select(v => v.Color).Distinct().ToList();
+    var memories = Model.Variants.Where(v => !string.IsNullOrEmpty(v.Memory)).Select(v => v.Memory).Distinct().ToList();
+
+    var variantsForJs = Model.Variants.Select(v => new
+    {
+        id = v.Id,
+        color = v.Color,
+        memory = v.Memory,
+        price = v.Price,
+        imageUrl = v.ImageUrl,
+        stockQuantity = v.StockQuantity
+    }).ToList();
+}
+
+<div class="container mt-4">
+    @if (ViewBag.CategoryId != null)
+    {
+        <a asp-action="Category" asp-route-id="@ViewBag.CategoryId" class="btn btn-outline-secondary mb-4">← Назад в категорию</a>
+    }
+    else
+    {
+        <a asp-action="Index" class="btn btn-outline-secondary mb-4">← Назад в каталог</a>
+    }
+
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="row g-0">
+            <div class="col-md-5 bg-light d-flex align-items-center justify-content-center rounded-start" style="min-height: 400px;">
+                <img id="product-image" src="" class="img-fluid" alt="@Model.Name" style="max-height: 400px; padding: 20px; object-fit: contain; display: none;" />
+                <div id="no-image-placeholder" class="text-center text-muted">
+                    <span class="display-1">🖼️</span>
+                    <p class="mt-2 fs-5">Выберите характеристики</p>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="card-body p-5">
+                    <h6 class="text-uppercase text-primary mb-2 fw-bold">
+                        @(Model.Category != null ? Model.Category.Name : "Без категории")
+                    </h6>
+
+                    <h1 class="card-title fw-bold mb-3">@Model.Name</h1>
+
+                    <h2 id="product-price" class="text-success fw-bold mb-2"></h2>
+                    <p id="product-stock" class="text-muted fw-bold mb-4"></p>
+
+                    <h5 class="fw-bold mt-4">Описание:</h5>
+                    <p class="card-text text-muted fs-5 mb-4">
+                        @(string.IsNullOrEmpty(Model.Description) ? "Для этого товара пока нет описания." : Model.Description)
+                    </p>
+
+                    <form asp-controller="Cart" asp-action="AddToCart" method="post" class="mt-5" id="add-to-cart-form">
+                        <input type="hidden" name="productVariantId" id="selected-variant-id" value="" />
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+
+                        @if (colors.Any())
+                        {
+                            <div class="mb-3">
+                                <label class="fw-bold mb-2">Цвет:</label>
+                                <select id="color-select" class="form-select form-select-lg mb-3">
+                                    <option value="">-- Выберите цвет --</option>
+                                    @foreach (var color in colors)
+                                    {
+                                        <option value="@color">@color</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+
+                        @if (memories.Any())
+                        {
+                            <div class="mb-3">
+                                <label class="fw-bold mb-2">Память:</label>
+                                <select id="memory-select" class="form-select form-select-lg mb-3">
+                                    <option value="">-- Выберите память --</option>
+                                    @foreach (var memory in memories)
+                                    {
+                                        <option value="@memory">@memory</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+
+                        <button type="submit" id="add-to-cart-btn" class="btn btn-primary btn-lg w-100 rounded-pill shadow-sm mt-4" disabled>
+                            🛒 Добавить в корзину
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const variants = @Html.Raw(Json.Serialize(variantsForJs));
+
+        const colorSelect = document.getElementById('color-select');
+        const memorySelect = document.getElementById('memory-select');
+        const priceDisplay = document.getElementById('product-price');
+        const stockDisplay = document.getElementById('product-stock');
+        const imageDisplay = document.getElementById('product-image');
+        const placeholder = document.getElementById('no-image-placeholder');
+        const variantIdInput = document.getElementById('selected-variant-id');
+        const addToCartBtn = document.getElementById('add-to-cart-btn');
+
+        function updateProductDetails() {
+            const selectedColor = colorSelect ? colorSelect.value : null;
+            const selectedMemory = memorySelect ? memorySelect.value : null;
+
+            const matchedVariant = variants.find(v =>
+                (selectedColor === null || v.color === selectedColor) &&
+                (selectedMemory === null || v.memory === selectedMemory)
+            );
+
+            if (matchedVariant) {
+                variantIdInput.value = matchedVariant.id;
+                priceDisplay.textContent = new Intl.NumberFormat('ru-KZ', { style: 'currency', currency: 'KZT' }).format(matchedVariant.price);
+
+                if (matchedVariant.stockQuantity > 0) {
+                    stockDisplay.textContent = "✅ В наличии: " + matchedVariant.stockQuantity + " шт.";
+                    stockDisplay.className = "text-success fw-bold mb-4";
+                    addToCartBtn.disabled = false;
+                    addToCartBtn.textContent = "🛒 Добавить в корзину";
+                } else {
+                    stockDisplay.textContent = "❌ Нет в наличии";
+                    stockDisplay.className = "text-danger fw-bold mb-4";
+                    addToCartBtn.disabled = true;
+                    addToCartBtn.textContent = "Нет в наличии";
+                }
+
+                if (matchedVariant.imageUrl) {
+                    imageDisplay.src = matchedVariant.imageUrl;
+                    imageDisplay.style.display = 'block';
+                    placeholder.style.display = 'none';
+                } else {
+                    imageDisplay.style.display = 'none';
+                    placeholder.style.display = 'block';
+                }
+
+            } else {
+                variantIdInput.value = "";
+                priceDisplay.textContent = "Выберите характеристики";
+                stockDisplay.textContent = "";
+                imageDisplay.style.display = 'none';
+                placeholder.style.display = 'block';
+                addToCartBtn.disabled = true;
+            }
+        }
+
+        if (colorSelect) colorSelect.addEventListener('change', updateProductDetails);
+        if (memorySelect) memorySelect.addEventListener('change', updateProductDetails);
+    </script>
+}

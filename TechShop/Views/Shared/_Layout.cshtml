@@ -1,0 +1,271 @@
+﻿@using System.Security.Claims
+@inject TechShop.Services.ICartService CartService
+@{
+    int cartCount = 0;
+    if (User.Identity != null && User.Identity.IsAuthenticated)
+    {
+        var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
+        cartCount = await CartService.GetCartCountAsync(userId);
+    }
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TechShop</title>
+
+    <script type="importmap"></script>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/TechShop.styles.css" asp-append-version="true" />
+
+    <style>
+            .dropdown-menu {
+                border-radius: 10px;
+                border: none;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                animation: slideDown 0.2s ease-out;
+            }
+
+            @@keyframes slideDown {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .nav-link.dropdown-toggle::after {
+                vertical-align: middle;
+            }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+
+                <a class="navbar-brand fw-bold"
+                   asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index">TechShop</a>
+
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between align-items-center">
+
+                    <ul class="navbar-nav mx-auto">
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark"
+                               asp-area=""
+                               asp-controller="Home"
+                               asp-action="Index">Главная</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark"
+                               asp-controller="Categories"
+                               asp-action="Index">
+                                Категории
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <span class="text-danger fw-bold">(Админ)</span>
+                                }
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark"
+                               asp-controller="Products"
+                               asp-action="Index">
+                                Товары
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <span class="text-danger fw-bold">(Админ)</span>
+                                }
+                            </a>
+                        </li>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Orders"
+                                   asp-action="Manage">
+                                    Заказы
+                                    <span class="text-danger fw-bold">(Админ)</span>
+                                </a>
+                            </li>
+                        }
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark"
+                               asp-area=""
+                               asp-controller="Home"
+                               asp-action="Privacy">Privacy</a>
+                        </li>
+
+                    </ul>
+
+                    <ul class="navbar-nav align-items-center">
+
+                        <li class="nav-item me-3">
+                            <form asp-controller="Products"
+                                  asp-action="Search"
+                                  method="get"
+                                  class="d-flex">
+
+                                <input type="text"
+                                       name="query"
+                                       class="form-control form-control-sm me-2"
+                                       placeholder="Поиск..."
+                                       style="width: 150px; border-radius: 20px;" />
+
+                                <button type="submit"
+                                        class="btn btn-outline-primary btn-sm rounded-pill">
+                                    🔍
+                                </button>
+                            </form>
+                        </li>
+
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item position-relative me-3">
+                                <a class="nav-link text-dark fs-5"
+                                   asp-controller="Cart"
+                                   asp-action="Index"
+                                   title="Корзина">
+                                    🛒
+
+                                    @if (cartCount > 0)
+                                    {
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                              style="font-size: 0.7rem;">
+                                            @cartCount
+                                        </span>
+                                    }
+                                </a>
+                            </li>
+
+                            <li class="nav-item me-3">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Orders"
+                                   asp-action="History">
+                                    📋 История заказов
+                                </a>
+                            </li>
+
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark fw-bold"
+                                   href="#"
+                                   id="profileDropdown"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    👤 @(User.Identity.Name.Split('@')[0])
+                                </a>
+
+                                <ul class="dropdown-menu dropdown-menu-end mt-2"
+                                    aria-labelledby="profileDropdown">
+
+                                    <li>
+                                        <span class="dropdown-item-text text-muted small mb-1">
+                                            Вы вошли как:<br>@User.Identity.Name
+                                        </span>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Account"
+                                           asp-action="Profile">
+                                            Мой профиль
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Account"
+                                           asp-action="Settings">
+                                            Настройки
+                                        </a>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    <li>
+                                        <form asp-controller="Account"
+                                              asp-action="Logout"
+                                              method="post"
+                                              class="px-0">
+                                            <button type="submit"
+                                                    class="dropdown-item text-danger">
+                                                Выйти
+                                            </button>
+                                        </form>
+                                    </li>
+
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Account"
+                                   asp-action="Register">Регистрация</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Account"
+                                   asp-action="Login">Вход</a>
+                            </li>
+                        }
+
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - TechShop -
+            <a asp-area=""
+               asp-controller="Home"
+               asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

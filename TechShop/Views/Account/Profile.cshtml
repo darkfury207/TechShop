@@ -1,0 +1,176 @@
+﻿@model TechShop.Models.User
+@{
+    ViewData["Title"] = "Мой профиль";
+}
+
+<style>
+    /* Фон страницы, чтобы карточки выделялись */
+    body {
+        background-color: #f4f6f9;
+    }
+    /* Стили для левой карточки */
+    .profile-card {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+
+    .profile-header {
+        height: 120px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .profile-avatar {
+        width: 110px;
+        height: 110px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5rem;
+        margin: -55px auto 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+    .info-label {
+        color: #6c757d;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    /* Стили для правой карточки (Смена пароля) */
+    .password-card {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    .input-group-text {
+        background-color: #f8f9fa;
+        border-right: none;
+    }
+
+    .form-control {
+        border-left: none;
+    }
+
+        .form-control:focus {
+            box-shadow: none;
+            border-color: #ced4da;
+        }
+</style>
+
+<div class="container py-5">
+    <h2 class="mb-4 fw-bold" style="color: #2c3e50;">👤 Личный кабинет</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert" style="border-radius: 10px;">
+            <strong>Отлично!</strong> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+
+        <div class="col-lg-5">
+            <div class="card profile-card h-100">
+
+                <div class="profile-header"></div>
+
+                <div class="card-body text-center pt-0 px-4 pb-4">
+
+                    <div class="profile-avatar">👤</div>
+
+                    <h4 class="fw-bold mb-1" style="color: #2c3e50;">@Model.Email.Split('@')[0]</h4>
+                    <p class="text-muted mb-4">@Model.Email</p>
+
+                    <div class="text-start mt-4">
+                        <div class="info-row">
+                            <span class="info-label">📅 Дата регистрации</span>
+                            <span class="info-value">@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">🛍️ Всего заказов</span>
+                            <span class="info-value fs-5 text-primary">@ViewBag.OrderCount</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">✅ Статус</span>
+                            <span class="badge bg-success rounded-pill px-3 py-2">Подтвержден</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">🛡️ Роль</span>
+                            <span class="badge @(Model.Role == "Admin" ? "bg-danger" : "bg-secondary") rounded-pill px-3 py-2">@Model.Role</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card password-card h-100">
+                <div class="card-body p-5">
+                    <h4 class="fw-bold mb-4" style="color: #2c3e50;">🔐 Безопасность</h4>
+                    <p class="text-muted mb-4">Регулярно меняйте пароль, чтобы защитить свой аккаунт.</p>
+
+                    <form asp-action="ChangePassword" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="form-group mb-4">
+                            <label class="control-label fw-bold mb-2">Текущий пароль</label>
+                            <div class="input-group input-group-lg shadow-sm" style="border-radius: 10px;">
+                                <span class="input-group-text">🔑</span>
+                                <input name="CurrentPassword" class="form-control" type="password" placeholder="Введите текущий пароль" required />
+                            </div>
+                            @if (ViewData.ModelState["CurrentPassword"]?.Errors.Count > 0)
+                            {
+                                <span class="text-danger small mt-1 d-block">@ViewData.ModelState["CurrentPassword"].Errors[0].ErrorMessage</span>
+                            }
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="control-label fw-bold mb-2">Новый пароль</label>
+                            <div class="input-group input-group-lg shadow-sm" style="border-radius: 10px;">
+                                <span class="input-group-text">🔒</span>
+                                <input name="NewPassword" class="form-control" type="password" placeholder="Минимум 6 символов" required minlength="6" />
+                            </div>
+                            <small class="text-muted d-block mt-1" style="font-size: 0.85rem;">Должен содержать заглавную, строчную букву и цифру. Без пробелов.</small>
+                        </div>
+
+                        <div class="form-group mb-5">
+                            <label class="control-label fw-bold mb-2">Подтвердите новый пароль</label>
+                            <div class="input-group input-group-lg shadow-sm" style="border-radius: 10px;">
+                                <span class="input-group-text">🔒</span>
+                                <input name="ConfirmPassword" class="form-control" type="password" placeholder="Повторите новый пароль" required minlength="6" />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold shadow-sm" style="border-radius: 10px;">
+                            Обновить пароль
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

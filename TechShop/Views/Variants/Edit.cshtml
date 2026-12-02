@@ -1,0 +1,43 @@
+﻿@model TechShop.Models.ProductVariant
+@{
+    ViewData["Title"] = "Редактировать вариацию";
+}
+
+<h2>Редактировать вариацию</h2>
+<hr />
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Edit" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ProductId" />
+
+            <div class="form-group mb-3">
+                <label asp-for="Color" class="control-label">Цвет</label>
+                <input asp-for="Color" class="form-control" />
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Memory" class="control-label">Память</label>
+                <input asp-for="Memory" class="form-control" />
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Price" class="control-label">Цена</label>
+                <input asp-for="Price" class="form-control" type="number" step="0.01" />
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="ImageFile" class="control-label">Загрузить картинку</label>
+                <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
+                @if (!string.IsNullOrEmpty(Model?.ImageUrl))
+                {
+                    <small class="text-muted">Текущая картинка: <a href="@Model.ImageUrl" target="_blank">Посмотреть</a> (если не выберете новую, останется эта)</small>
+                }
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="StockQuantity" class="control-label">Количество на складе</label>
+                <input asp-for="StockQuantity" class="form-control" type="number" />
+            </div>
+            <button type="submit" class="btn btn-warning">Сохранить</button>
+            <a asp-action="Index" asp-route-productId="@Model.ProductId" class="btn btn-secondary">Назад</a>
+        </form>
+    </div>
+</div>

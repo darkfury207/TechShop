@@ -1,0 +1,42 @@
+﻿@model TechShop.Models.ProductVariant
+@{
+    ViewData["Title"] = "Добавить вариацию";
+}
+
+<h2>Добавить вариацию</h2>
+<hr />
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <input type="hidden" asp-for="ProductId" value="@ViewBag.ProductId" />
+
+            <div class="form-group mb-3">
+                <label asp-for="Color" class="control-label">Цвет (если есть)</label>
+                <input asp-for="Color" class="form-control" placeholder="Например: Черный" />
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Memory" class="control-label">Память (если есть)</label>
+                <input asp-for="Memory" class="form-control" placeholder="Например: 128 ГБ" />
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Price" class="control-label">Цена</label>
+                <input asp-for="Price" class="form-control" type="number" step="0.01" required />
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="ImageFile" class="control-label">Загрузить картинку</label>
+                <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
+                @if (!string.IsNullOrEmpty(Model?.ImageUrl))
+                {
+                    <small class="text-muted">Текущая картинка: <a href="@Model.ImageUrl" target="_blank">Посмотреть</a> (если не выберете новую, останется эта)</small>
+                }
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="StockQuantity" class="control-label">Количество на складе</label>
+                <input asp-for="StockQuantity" class="form-control" type="number" value="10" />
+            </div>
+            <button type="submit" class="btn btn-success">Сохранить</button>
+            <a asp-action="Index" asp-route-productId="@ViewBag.ProductId" class="btn btn-secondary">Назад</a>
+        </form>
+    </div>
+</div>

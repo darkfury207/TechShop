@@ -1,0 +1,86 @@
+﻿@model TechShop.Models.UpdateProfileViewModel
+@{
+    ViewData["Title"] = "Настройки";
+}
+
+<div class="container mt-5">
+    <h2 class="mb-4 fw-bold">⚙️ Настройки аккаунта</h2>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                <button class="nav-link active text-start" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab">👤 Личные данные</button>
+                <button class="nav-link text-start" id="v-pills-security-tab" data-bs-toggle="pill" data-bs-target="#v-pills-security" type="button" role="tab">🔐 Безопасность</button>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="tab-content" id="v-pills-tabContent">
+
+                <div class="tab-pane fade show active" id="v-pills-profile" role="tabpanel">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-4">Личная информация</h5>
+
+                            <form asp-action="UpdateProfile" method="post">
+                                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="FullName" class="fw-bold mb-2"></label>
+                                        <input asp-for="FullName" class="form-control" placeholder="Иван Иванов" />
+                                        <span asp-validation-for="FullName" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="PhoneNumber" class="fw-bold mb-2"></label>
+                                        <input asp-for="PhoneNumber" class="form-control" placeholder="+7 (777) 123-45-67" />
+                                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Email" class="fw-bold mb-2"></label>
+                                    <input asp-for="Email" class="form-control" />
+                                    <span asp-validation-for="Email" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label asp-for="Address" class="fw-bold mb-2"></label>
+                                    <textarea asp-for="Address" class="form-control" rows="2" placeholder="Город, улица, дом, квартира"></textarea>
+                                    <span asp-validation-for="Address" class="text-danger"></span>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100 fw-bold">Сохранить изменения</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="v-pills-security" role="tabpanel">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-4">Смена пароля</h5>
+
+                            <form asp-action="ChangePassword" method="post">
+                                <div class="mb-3">
+                                    <label class="fw-bold mb-2">Текущий пароль</label>
+                                    <input name="CurrentPassword" class="form-control" type="password" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="fw-bold mb-2">Новый пароль</label>
+                                    <input name="NewPassword" class="form-control" type="password" required minlength="6" />
+                                </div>
+                                <div class="mb-4">
+                                    <label class="fw-bold mb-2">Подтвердите пароль</label>
+                                    <input name="ConfirmPassword" class="form-control" type="password" required minlength="6" />
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100 fw-bold text-dark">Обновить пароль</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

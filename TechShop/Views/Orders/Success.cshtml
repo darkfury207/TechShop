@@ -1,0 +1,97 @@
+﻿@model TechShop.Models.Order
+@{
+    ViewData["Title"] = "Заказ оформлен!";
+}
+
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h1 class="text-success fw-bold">🎉 Спасибо за покупку!</h1>
+        <p class="lead">Ваш заказ успешно оформлен. Мы свяжемся с вами для уточнения деталей доставки.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0 rounded-4" id="receipt">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold">TechShop</h3>
+                        <p class="text-muted mb-0">Электронный чек</p>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                        <span class="text-muted">Номер заказа:</span>
+                        <span class="fw-bold">#@Model.Id</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+                        <span class="text-muted">Дата и время:</span>
+                        <span>@Model.OrderDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                    </div>
+
+                    <table class="table table-borderless mb-4 mt-4">
+                        <thead>
+                            <tr class="border-bottom">
+                                <th>Товар</th>
+                                <th class="text-center">Кол-во</th>
+                                <th class="text-end">Сумма</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>
+                                        @item.ProductVariant.Product.Name
+                                        @if (!string.IsNullOrEmpty(item.ProductVariant.Color) || !string.IsNullOrEmpty(item.ProductVariant.Memory))
+                                        {
+                                            <br />
+                                            <small class="text-muted">
+                                                @item.ProductVariant.Color @(item.ProductVariant.Memory != null ? "| " + item.ProductVariant.Memory : "")
+                                            </small>
+                                        }
+                                    </td>
+                                    <td class="text-center">@item.Quantity</td>
+                                    <td class="text-end">@((item.PriceAtPurchase * item.Quantity).ToString("C"))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <h5 class="fw-bold mb-0">ИТОГО:</h5>
+                        <h3 class="text-success fw-bold mb-0">@Model.TotalAmount.ToString("C")</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4 mb-5 d-print-none">
+                <button onclick="window.print()" class="btn btn-outline-dark px-4 me-2">
+                    🖨️ Распечатать
+                </button>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary px-4">
+                    Вернуться в магазин
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@media print {
+        body {
+            background-color: white;
+        }
+
+        .d-print-none {
+            display: none !important;
+        }
+
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+        }
+
+        .navbar, footer {
+            display: none !important;
+        }
+    }
+</style>

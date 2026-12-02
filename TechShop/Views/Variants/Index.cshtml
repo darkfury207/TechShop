@@ -1,0 +1,42 @@
+﻿@model IEnumerable<TechShop.Models.ProductVariant>
+@{
+    ViewData["Title"] = "Вариации товара";
+}
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-4">
+    <h2>Вариации для: <span class="text-primary">@ViewBag.ProductName</span></h2>
+    <a asp-action="Create" asp-route-productId="@ViewBag.ProductId" class="btn btn-success">Добавить вариацию</a>
+</div>
+
+<a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary mb-3">← Назад к товарам</a>
+
+<table class="table table-bordered table-hover shadow-sm">
+    <thead class="table-dark">
+        <tr>
+            <th>Цвет</th>
+            <th>Память</th>
+            <th>Цена</th>
+            <th>Кол-во на складе</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@(item.Color ?? "-")</td>
+                <td>@(item.Memory ?? "-")</td>
+                <td>@item.Price.ToString("C")</td>
+                <td>@item.StockQuantity шт.</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Изменить</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Удалить</a>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="5" class="text-center text-muted">У этого товара пока нет вариаций.</td></tr>
+        }
+    </tbody>
+</table>
